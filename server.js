@@ -1,6 +1,5 @@
 const http = require('http');
 const fs = require('fs');
-const url = require('url');
 
 const mimeTypes = {
   html: 'text/html',
@@ -10,25 +9,30 @@ const mimeTypes = {
   mp3: 'audio/mpeg',
   png: 'image/png',
   ico: 'image/vnd.microsoft.icon',
-  json: 'application/javascript',
+  json: 'application/json',
 };
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'OPTIONS, POST, GET',
+  'Access-Control-Allow-Headers': 'Content-Type, Accept',
+};
+
 function getRandomInt(max) {
   return Math.floor(Math.random() * Math.floor(max));
 }
+
 http
   .createServer(function (req, res) {
-    // res.setHeader('Access-Control-Allow-Origin', '*');
-    // res.setHeader('Access-Control-Allow-Methods', 'OPTIONS, GET, POST');
-    const headers = {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'OPTIONS, POST, GET',
-    };
     if (req.method === 'OPTIONS') {
-      res.writeHead(204, headers);
+      res.writeHead(204, corsHeaders);
       res.end();
       return;
     }
-    const parsedUrl = url.parse(req.url, true);
+    const parsedUrl = new URL(
+      req.url,
+      `http://${req.headers.host || 'localhost'}`
+    );
 
     if (parsedUrl.pathname === '/') {
       const index = fs.readFileSync('./public/index.html');
@@ -42,27 +46,37 @@ http
       });
       req.on('end', () => {
         const body = Buffer.concat(chunks).toString('utf8');
-        res.writeHead(200, { 'Content-Type': 'application/javascript' });
         const pseudoSimpleHash =
           new Date().getTime() * Math.ceil(getRandomInt(10));
         fs.writeFile(
           `./saved_games/${pseudoSimpleHash}.json`,
           body,
           'utf8',
-          () => res.end(JSON.stringify({ done: true, hash: pseudoSimpleHash }))
+          () => {
+            res.writeHead(200, {
+              ...corsHeaders,
+              'Content-Type': 'application/json',
+            });
+            res.end(JSON.stringify({ done: true, hash: pseudoSimpleHash }));
+          }
         );
       });
     } else if (parsedUrl.pathname === '/fetch/game') {
-      const hash = parsedUrl.query.hash;
+      const hash = parsedUrl.searchParams.get('hash');
       const json = fs.readFileSync(`./saved_games/${hash}.json`);
-      res.writeHead(200, { 'Content-Type': 'application/javascript' });
+      res.writeHead(200, {
+        ...corsHeaders,
+        'Content-Type': 'application/json',
+      });
       res.end(json);
     } else {
       try {
         const page = fs.readFileSync(`./public${parsedUrl.pathname}`);
         const splitedUrl = parsedUrl.pathname.split('.');
         const fileExtention = splitedUrl[splitedUrl.length - 1];
-        res.writeHead(200, { 'Content-Type': mimeTypes[fileExtention] });
+        res.writeHead(200, {
+          'Content-Type': mimeTypes[fileExtention] || 'application/octet-stream',
+        });
         res.write(page);
         res.end();
       } catch {
@@ -73,4 +87,4 @@ http
       }
     }
   })
-  .listen(8088);
+  .listen(8587);

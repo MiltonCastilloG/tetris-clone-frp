@@ -4,6 +4,13 @@ body {
   background-position: center;
   margin: 0;
 }
+
+/* Embedded iframe / ?embed=1: blank areas show the host page through */
+html.embed,
+html.embed body {
+  background: transparent;
+  background-image: none;
+}
 .block {
   position: absolute;
 }
