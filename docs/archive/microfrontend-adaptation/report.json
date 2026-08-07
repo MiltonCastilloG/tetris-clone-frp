@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "schema": "task-archive.v1",
+    "generated_by": "task-archive"
+  },
+  "task": {
+    "slug": "microfrontend-adaptation",
+    "title": "Tetris microfrontend adaptation",
+    "original": "Prepare Tetris as a microfrontend that integrates into the Castlemill project. Constraints: blank background for Castlemill embedding; gameplay identical; server may need changes (defer to spec).",
+    "type": "feature",
+    "branch": "feature/microfrontend-adaptation"
+  },
+  "story": "embed anywhere · same start/restore menu · transparent chrome · gameplay parity · CORS for embedded server calls",
+  "outcome": {
+    "target": "main",
+    "pushed_branch": "feature/microfrontend-adaptation"
+  },
+  "process": [
+    {
+      "step": "describe",
+      "summary": "Gherkin story captured: embeddable microfrontend, host-agnostic (Castlemill allowed not required), transparent blank areas, gameplay parity."
+    },
+    {
+      "step": "spec",
+      "summary": "Spec-maker: embed anywhere with simplest approach, menu parity (start/restore), transparent chrome outside game UI, gameplay/render parity, embedded server access (CORS) for restore/load, standalone preserved. Constraints: no-commit, no-new-deps."
+    },
+    {
+      "step": "subtasks",
+      "summary": "Subtask-maker produced 12 checklist items covering embed delivery, transparency, menu parity, gameplay parity, and verification passes."
+    },
+    {
+      "step": "execute",
+      "summary": "All 12 subtasks completed and checked off, including verification items for menu, transparency, and gameplay parity."
+    },
+    {
+      "step": "review",
+      "summary": "jump review at 2026-08-06T19:31:28Z — no artifact (review step was jumped, not run through sheep-review)."
+    },
+    {
+      "step": "sync",
+      "summary": "Feature branch committed and pushed (origin/feature/microfrontend-adaptation at 1c01296, \"Add embed mode support: transparent host areas, CORS, embed host example\")."
+    }
+  ],
+  "decisions": [],
+  "open_questions": [],
+  "suggestions": [
+    {
+      "area": "review",
+      "suggestion": "Review was jumped rather than run; before integrate, actually run sheep-review against the CORS/transparency/embed changes given they touch server-facing behavior (embedded-server-access requirement).",
+      "evidence": "status.json task.side_effects: {\"step\": \"review\", \"mode\": \"jump\", \"artifact\": null}"
+    },
+    {
+      "area": "orchestration",
+      "suggestion": "Castlemill-specific host integration was explicitly deferred; file a follow-up task to actually embed the microfrontend in Castlemill and verify parity end-to-end.",
+      "evidence": "spec.assumptions: \"Castlemill may embed the game later but is not part of done criteria for this task\"; spec.scope.out includes Castlemill-specific host application work."
+    }
+  ]
+}
