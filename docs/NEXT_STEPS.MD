@@ -24,6 +24,7 @@ Left:
 - `6` compatibility pass and minimal integration hooks verification.
 - `8` full validation checklist run.
 - `11.1` bundler / dev-server evaluation: **esbuild** vs **Vite** vs thin **Express** on top of `server.js`; optional prod bundle and HMR; **Nest** / **Next** only if you want a full framework shell.
+- `12` AWS deployment (exploratory; AWS stack TBD — see Nicki **#17**).
 
 ## Domain decisions
 
@@ -310,8 +311,33 @@ Actions:
 - Keep game source as ESM modules; bundler should mainly change how assets are delivered (and optionally minify).
 - Document chosen commands (e.g. `pnpm dev`, `pnpm build`) and output directory for deployment.
 
+## 12) Deploy Tetris to AWS
+
+Status: **pending** — blocked on `11.1` (prod build output) and `8` (validation pass). **AWS target stack not decided** (Nicki **#17** may explore AgentCore MCP among other options).
+
+Prerequisites:
+
+- `11.1` documents prod build commands and output directory.
+- When ready: a chosen or trial AWS approach (from **#17** exploration or a project-level decision).
+
+Files (expected once approach is known):
+
+- `package.json` scripts (`build`, `start` or `deploy`)
+- bundler config from `11.1`
+- hosting/runtime config as the chosen path requires
+
+Actions:
+
+- Pick or inherit an AWS deploy approach when exploration settles — nothing prescriptive yet.
+- Deploy prod build; wire env config as needed.
+- Smoke-test: load, play, save/load if applicable.
+- Capture what worked in `docs/DEPLOYMENT.md` if a deploy happens.
+
 ## Suggested execution order
 
-1. Gameplay canvas upgrades (ghost + flash + responsive board)
-2. Preview migration (hold/upcoming from images to canvas)
-3. Small code-quality pass: items `9` (done) → `10` → `10.1` when ready (independent of canvas work except touching same files)
+1. Gameplay canvas upgrades (ghost + flash + responsive board) — items `1`, `2`, `3`, `5.5`
+2. Preview migration (hold/upcoming from images to canvas) — largely done; finish `5.5` if needed
+3. Compatibility + validation — items `6`, then `8`
+4. Prod build baseline — item `11.1`
+5. AWS deployment — item `12` when build + validation are done and an AWS path is clear (**#17** exploration can run in parallel)
+6. Small code-quality pass: items `9` (done) → `10` (independent of canvas work except touching same files)
