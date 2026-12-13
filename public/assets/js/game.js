@@ -1,3 +1,4 @@
+import { ENABLE_SERVER_SAVE } from './config/features.js';
 import { CLOCK_TICK_MS, LOCKED_MAP_ROW } from './config/settings.js';
 import { Stream } from './lib/stream.js';
 import { redux } from './lib/redux.js';
@@ -29,7 +30,6 @@ import {
   remapLockedMapVisualization,
   flashLineClearRows,
 } from './board.js';
-import { fetchForUpload } from './api.js';
 
 const ticks = new Stream((next) => setInterval(next, CLOCK_TICK_MS));
 const keyDowns = new Stream((next) =>
@@ -38,9 +38,14 @@ const keyDowns = new Stream((next) =>
 const pauseGame = new Stream((next) =>
   document.querySelector('.js-pause-btn').addEventListener('click', next)
 );
-const uploadGame = new Stream((next) =>
-  document.querySelector('.js-upload-game-btn').addEventListener('click', next)
-);
+const uploadGame = ENABLE_SERVER_SAVE
+  ? new Stream((next) => {
+      const uploadBtn = document.querySelector('.js-upload-game-btn');
+      if (uploadBtn) {
+        uploadBtn.addEventListener('click', next);
+      }
+    })
+  : null;
 const DELAY_CLOCK_TICKS = 2;
 const DELAY_CLOCK_TICK_RESET_CAP = 15;
 
@@ -363,19 +368,22 @@ export const InitGame = ({ tetrominoState, mapState, boardState }) => {
         : Stream.pauseAll(movementTicks, safeRotateKeyDowns, movements)
     );
 
-  uploadGame
-    .scan((flag) => flag + 1, 0)
-    .subscribe(async () => {
-      Stream.pauseAll(movementTicks, safeRotateKeyDowns, movements);
-      const tetrominoToSave = tetromino.getState();
-      const lockedMapToSave = lockedMap.getState();
-      const boardDataToSave = boardData.getState();
-      const response = await fetchForUpload(
-        tetrominoToSave,
-        lockedMapToSave,
-        boardDataToSave
-      );
-      const data = await response.json();
-      alert(`Game save with hash ${data.hash}`);
-    });
+  if (ENABLE_SERVER_SAVE && uploadGame) {
+    uploadGame
+      .scan((flag) => flag + 1, 0)
+      .subscribe(async () => {
+        Stream.pauseAll(movementTicks, safeRotateKeyDowns, movements);
+        const { fetchForUpload } = await import('./api.js');
+        const tetrominoToSave = tetromino.getState();
+        const lockedMapToSave = lockedMap.getState();
+        const boardDataToSave = boardData.getState();
+        const response = await fetchForUpload(
+          tetrominoToSave,
+          lockedMapToSave,
+          boardDataToSave
+        );
+        const data = await response.json();
+        alert(`Game save with hash ${data.hash}`);
+      });
+  }
 };

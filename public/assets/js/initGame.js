@@ -1,5 +1,4 @@
 import { LOCKED_MAP, BASE_LINE_CLEAR_SCORE } from './config/settings.js';
-import { fetchForSetup } from './api.js';
 import { getRandomTetromino } from './tetromino.js';
 import {
   addTetrominoToBoard,
@@ -39,6 +38,7 @@ const normalizeLoadedBoardState = (boardData) => ({
 });
 
 export const createLoadedGamePayload = async (hash) => {
+  const { fetchForSetup } = await import('./api.js');
   const response = await fetchForSetup(hash);
   const data = await response.json();
   const tetrominoState = data.tetromino;

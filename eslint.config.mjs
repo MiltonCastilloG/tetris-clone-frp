@@ -4,7 +4,7 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: ['**/node_modules/**', '**/saved_games/**'],
+    ignores: ['**/node_modules/**', '**/saved_games/**', '**/dist-static/**'],
   },
   js.configs.recommended,
   {
@@ -12,6 +12,14 @@ export default [
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'commonjs',
+      globals: globals.node,
+    },
+  },
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
       globals: globals.node,
     },
   },

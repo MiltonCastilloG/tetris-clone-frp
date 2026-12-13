@@ -1,3 +1,4 @@
+import { ENABLE_SERVER_SAVE } from './config/features.js';
 import {
   createFreshGamePayload,
   createLoadedGamePayload,
@@ -10,27 +11,31 @@ const showBoard = () => {
   document.querySelector('.game-container').style.visibility = 'visible';
 };
 
-const showInputForFetch = () => {
-  document.querySelector('.js-load-btn').style.display = 'none';
-  document.querySelector('.js-game-hash').style.visibility = 'visible';
-  document.querySelector('.js-game-hash-btn').style.visibility = 'visible';
-};
-
 document.querySelector('.js-game-start-btn').addEventListener('click', () => {
   const states = createFreshGamePayload();
   showBoard();
   startGameLoop(states);
 });
 
-document
-  .querySelector('.js-load-btn')
-  .addEventListener('click', showInputForFetch);
+if (ENABLE_SERVER_SAVE) {
+  const loadBtn = document.querySelector('.js-load-btn');
+  const gameHashInput = document.querySelector('.js-game-hash');
+  const gameHashBtn = document.querySelector('.js-game-hash-btn');
 
-document
-  .querySelector('.js-game-hash-btn')
-  .addEventListener('click', async () => {
-    const hash = document.querySelector('.js-game-hash').value;
-    const states = await createLoadedGamePayload(hash);
-    showBoard();
-    startGameLoop(states);
-  });
+  const showInputForFetch = () => {
+    loadBtn.style.display = 'none';
+    gameHashInput.style.visibility = 'visible';
+    gameHashBtn.style.visibility = 'visible';
+  };
+
+  if (loadBtn && gameHashInput && gameHashBtn) {
+    loadBtn.addEventListener('click', showInputForFetch);
+
+    gameHashBtn.addEventListener('click', async () => {
+      const hash = gameHashInput.value;
+      const states = await createLoadedGamePayload(hash);
+      showBoard();
+      startGameLoop(states);
+    });
+  }
+}
