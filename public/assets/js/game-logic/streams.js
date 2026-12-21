@@ -1,3 +1,4 @@
+import { ENABLE_SERVER_SAVE } from '../config/features.js';
 import { CLOCK_TICK_MS } from '../config/settings.js';
 import { Stream } from '../lib/stream.js';
 
@@ -14,6 +15,11 @@ const spaceKeyDowns = keyDowns.filter(isSpace).map((event) => {
   return event;
 });
 export const pauseGame = Stream.merge(pauseBtnClicks, spaceKeyDowns);
-export const uploadGame = new Stream((next) =>
-  document.querySelector('.js-upload-game-btn').addEventListener('click', next)
-);
+export const uploadGame = ENABLE_SERVER_SAVE
+  ? new Stream((next) => {
+      const uploadBtn = document.querySelector('.js-upload-game-btn');
+      if (uploadBtn) {
+        uploadBtn.addEventListener('click', next);
+      }
+    })
+  : null;
