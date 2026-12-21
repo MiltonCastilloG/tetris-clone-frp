@@ -112,15 +112,23 @@ const computePlayfieldCssSize = (
       MAX_CSS_HEIGHT,
       Math.max(1, heightFromWidth)
     );
-    let cssWidth =
-      (cssHeight * HORIZONTAL_DIMENSIONS) / VERTICAL_DIMENSIONS;
+    let cssWidth = (cssHeight * HORIZONTAL_DIMENSIONS) / VERTICAL_DIMENSIONS;
     cssWidth = Math.min(cssWidth, MAX_CSS_WIDTH);
-    cssHeight =
-      (cssWidth * VERTICAL_DIMENSIONS) / HORIZONTAL_DIMENSIONS;
+    cssHeight = (cssWidth * VERTICAL_DIMENSIONS) / HORIZONTAL_DIMENSIONS;
+
+    const cellSize = Math.max(
+      1,
+      Math.floor(
+        Math.min(
+          cssWidth / HORIZONTAL_DIMENSIONS,
+          cssHeight / VERTICAL_DIMENSIONS
+        )
+      )
+    );
 
     return {
-      cssWidth: Math.max(1, Math.round(cssWidth)),
-      cssHeight: Math.max(1, Math.round(cssHeight)),
+      cssWidth: cellSize * HORIZONTAL_DIMENSIONS,
+      cssHeight: cellSize * VERTICAL_DIMENSIONS,
     };
   }
 
@@ -155,9 +163,19 @@ const computePlayfieldCssSize = (
   cssWidth = Math.min(cssWidth, MAX_CSS_WIDTH);
   cssHeight = Math.min(cssHeight, MAX_CSS_HEIGHT);
 
+  const cellSize = Math.max(
+    1,
+    Math.floor(
+      Math.min(
+        cssWidth / HORIZONTAL_DIMENSIONS,
+        cssHeight / VERTICAL_DIMENSIONS
+      )
+    )
+  );
+
   return {
-    cssWidth: Math.max(1, Math.round(cssWidth)),
-    cssHeight: Math.max(1, Math.round(cssHeight)),
+    cssWidth: cellSize * HORIZONTAL_DIMENSIONS,
+    cssHeight: cellSize * VERTICAL_DIMENSIONS,
   };
 };
 

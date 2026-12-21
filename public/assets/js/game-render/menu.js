@@ -12,8 +12,15 @@ const showBoard = () => {
 
 const showInputForFetch = () => {
   document.querySelector('.js-load-btn').style.display = 'none';
-  document.querySelector('.js-game-hash').style.visibility = 'visible';
-  document.querySelector('.js-game-hash-btn').style.visibility = 'visible';
+  const hashInput = document.querySelector('.js-game-hash');
+  const hashBtn = document.querySelector('.js-game-hash-btn');
+  const restoreForm = hashInput.closest('.restore-form');
+  if (restoreForm) {
+    restoreForm.classList.add('is-open');
+  }
+  hashInput.style.visibility = 'visible';
+  hashBtn.style.visibility = 'visible';
+  hashInput.focus();
 };
 
 document.querySelector('.js-game-start-btn').addEventListener('click', () => {
