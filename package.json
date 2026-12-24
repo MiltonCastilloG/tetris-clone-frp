@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "export:static": "node scripts/export-static.mjs",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -16,7 +16,9 @@
     "eslint": "^9.39.1",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^16.5.0",
-    "prettier": "^3.6.2"
+    "jsdom": "^31.3.0",
+    "prettier": "^3.6.2",
+    "vitest": "^5.1.2"
   },
   "keywords": [],
   "author": "",

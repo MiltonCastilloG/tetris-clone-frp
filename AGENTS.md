@@ -1,1 +1,1 @@
-Tests: none
+Tests: `pnpm test`
