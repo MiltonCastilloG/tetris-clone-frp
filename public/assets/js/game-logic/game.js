@@ -68,6 +68,8 @@ export const InitGame = ({ tetrominoState, mapState, boardState }) => {
       resetDelayClockTicksForNewPiece,
     });
 
+  let paused = false;
+
   const { movementTicks, topLanding } = wireGameLoop({
     tetromino,
     lockedMapState,
@@ -88,6 +90,7 @@ export const InitGame = ({ tetrominoState, mapState, boardState }) => {
     resetDelayClockTicksFromMovement,
     resetDelayClockTicksForNewPiece,
     settleCurrentTetrominoIfSafe,
+    isPaused: () => paused,
   });
 
   wireLifecycle({
@@ -98,5 +101,8 @@ export const InitGame = ({ tetrominoState, mapState, boardState }) => {
     safeRotateKeyDowns,
     movements,
     topLanding,
+    setPaused: (value) => {
+      paused = value;
+    },
   });
 };

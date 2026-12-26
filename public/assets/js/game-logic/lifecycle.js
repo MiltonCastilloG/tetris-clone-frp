@@ -10,6 +10,7 @@ export const wireLifecycle = ({
   safeRotateKeyDowns,
   movements,
   topLanding,
+  setPaused,
 }) => {
   const endGame = (gameEnded) => {
     if (!gameEnded) {
@@ -21,12 +22,13 @@ export const wireLifecycle = ({
     .scan((flag) => flag + 1, 0)
     .subscribe((gameEnded) => endGame(gameEnded > 1));
   pauseGame
-    .scan((paused) => !paused, true)
-    .subscribe((paused) =>
-      paused
-        ? Stream.resumeAll(movementTicks, safeRotateKeyDowns, movements)
-        : Stream.pauseAll(movementTicks, safeRotateKeyDowns, movements)
-    );
+    .scan((running) => !running, true)
+    .subscribe((running) => {
+      setPaused(!running);
+      if (running)
+        Stream.resumeAll(movementTicks, safeRotateKeyDowns, movements);
+      else Stream.pauseAll(movementTicks, safeRotateKeyDowns, movements);
+    });
 
   if (ENABLE_SERVER_SAVE && uploadGame) {
     uploadGame
