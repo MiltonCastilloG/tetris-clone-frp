@@ -10,6 +10,12 @@ beforeEach(() => {
   Object.assign(window, { innerWidth: 1024, innerHeight: 768 });
   window.matchMedia = () => ({ matches: false });
   window.alert = vi.fn();
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
   HTMLMediaElement.prototype.play = vi.fn();
   HTMLCanvasElement.prototype.getContext = function () {
     this.fakeContext ??= createCanvasContext();

@@ -11,7 +11,9 @@
 
 ## Links
 
-- **Share this run** copies a link to the same pieces, from the first one.
-- **Continue later** copies a link to the current game.
+**Share** pauses the game and opens a dialog with two links to copy:
+
+- **Copy Seed**: the same pieces, from the first one.
+- **Continue Later**: the current game, from where it is paused.
 
 The whole run or game is in the link, so both work without a server.

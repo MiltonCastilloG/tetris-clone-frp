@@ -166,9 +166,9 @@
               <div class="mobile-control-tile">
                 <button
                   type="button"
-                  class="js-share-run-btn board-btn"
-                  aria-label="Share this run"
-                  title="Share this run"
+                  class="js-share-btn board-btn"
+                  aria-label="Share"
+                  title="Share"
                 >
                   <svg
                     class="board-btn-icon"
@@ -188,28 +188,6 @@
                   </svg>
                 </button>
               </div>
-              <div class="js-continue-later mobile-control-tile">
-                <button
-                  type="button"
-                  class="js-continue-later-btn board-btn"
-                  aria-label="Continue later"
-                  title="Continue later"
-                >
-                  <svg
-                    class="board-btn-icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M12 7v5l3 2" />
-                  </svg>
-                </button>
-              </div>
             </div>
           </div>
           <div class="row-container panel-score score-container">
@@ -224,7 +202,70 @@
         <canvas class="js-board board panel-board"></canvas>
       </div>
     </div>
-    <p class="js-copy-message copy-message" role="status"></p>
+    <dialog
+      class="js-share-dialog share-dialog"
+      aria-labelledby="share-title"
+      closedby="any"
+    >
+      <div class="share-content">
+        <div class="share-header">
+          <h2 id="share-title" class="share-title">Share</h2>
+          <button
+            type="button"
+            class="js-share-close-btn share-close-btn"
+            aria-label="Close"
+          >
+            <svg
+              class="board-btn-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+        <input
+          type="text"
+          class="js-share-link share-link"
+          aria-label="Link"
+          readonly
+        />
+        <div class="share-options">
+          <div class="share-option">
+            <button
+              type="button"
+              class="js-copy-seed-btn initial-btn btn-primary"
+              aria-describedby="copy-seed-text"
+            >
+              Copy Seed
+            </button>
+            <p id="copy-seed-text" class="share-text">
+              Same pieces from the start
+            </p>
+          </div>
+          <div class="js-continue-later share-option">
+            <button
+              type="button"
+              class="js-continue-later-btn initial-btn btn-primary"
+              aria-describedby="continue-later-text"
+            >
+              Continue Later
+            </button>
+            <p id="continue-later-text" class="share-text">
+              From where it is paused
+            </p>
+          </div>
+        </div>
+        <p class="js-copy-message copy-message" role="status"></p>
+        <p class="js-share-paused share-text">
+          The game is paused. Press Space or the pause button to go on.
+        </p>
+      </div>
+    </dialog>
     <script type="module" src="./assets/js/game-render/menu.js"></script>
   </body>
 </html>

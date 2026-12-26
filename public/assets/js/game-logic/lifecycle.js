@@ -1,7 +1,10 @@
-import { copyLink, hideContinueLater } from '../game-render/copy-link.js';
+import {
+  openShareDialog,
+  wireShareDialog,
+} from '../game-render/share-dialog.js';
 import { Stream } from '../lib/stream.js';
 import { createGameLink, createRunLink } from './links.js';
-import { continueLaterClicks, pauseGame, shareRunClicks } from './streams.js';
+import { pauseGame, shareClicks } from './streams.js';
 
 export const wireLifecycle = ({
   tetromino,
@@ -19,7 +22,6 @@ export const wireLifecycle = ({
     if (!gameEnded) {
       lost = true;
       Stream.pauseAll(movementTicks, safeRotateKeyDowns, movements);
-      hideContinueLater();
       alert('You lose');
     }
   };
@@ -28,10 +30,8 @@ export const wireLifecycle = ({
     .subscribe((gameEnded) => endGame(gameEnded > 1));
 
   const togglePause = pauseGame.map(() => (paused) => !paused);
-  const pauseToCopy = Stream.merge(shareRunClicks, continueLaterClicks)
-    .filter(() => !lost)
-    .map(() => () => true);
-  Stream.merge(togglePause, pauseToCopy)
+  const pauseToShare = shareClicks.filter(() => !lost).map(() => () => true);
+  Stream.merge(togglePause, pauseToShare)
     .scan((paused, change) => change(paused), false)
     .subscribe((paused) => {
       setPaused(paused);
@@ -39,15 +39,17 @@ export const wireLifecycle = ({
       else Stream.resumeAll(movementTicks, safeRotateKeyDowns, movements);
     });
 
-  const copyLinkMadeBy = (createLink) => () =>
-    copyLink(
-      createLink(window.location.href, {
-        tetrominoState: tetromino.getState(),
-        mapState: lockedMap.getState(),
-        boardState: boardData.getState(),
-      }),
-      lost ? 'Link copied.' : 'Link copied. Game paused.'
-    );
-  shareRunClicks.subscribe(copyLinkMadeBy(createRunLink));
-  continueLaterClicks.subscribe(copyLinkMadeBy(createGameLink));
+  wireShareDialog();
+  shareClicks.subscribe(() => {
+    const states = {
+      tetrominoState: tetromino.getState(),
+      mapState: lockedMap.getState(),
+      boardState: boardData.getState(),
+    };
+    const { href } = window.location;
+    openShareDialog({
+      run: createRunLink(href, states),
+      game: lost ? null : createGameLink(href, states),
+    });
+  });
 };

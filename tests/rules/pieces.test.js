@@ -53,7 +53,7 @@ describe('Pieces', () => {
     Array.from({ length }, (_, index) => getTetrominoAt(seed, index).color);
 
   it.each([0, 1, 4294967295])(
-    'are drawn about equally often from all seven with seed %i',
+    'given seed %i, when 7000 pieces are drawn, then all seven come up about equally often',
     (seed) => {
       const colors = colorsFrom(seed, 7000);
       TETROMINO_COLORS.forEach((color) => {
@@ -65,12 +65,12 @@ describe('Pieces', () => {
   );
 
   // Links already shared depend on this: never change the expected pieces.
-  it('always come in the same order for a seed', () => {
+  it('given a seed, when its pieces are drawn, then they always come in the same order', () => {
     expect(colorsFrom(20261224, 12)).toEqual(FIXED);
     expect(colorsFrom(20261225, 12)).not.toEqual(FIXED);
   });
 
-  it('come from a seed that fits in a link', () => {
+  it('given the lowest and highest random values, when a seed is made, then it fits in a link', () => {
     const random = vi.spyOn(Math, 'random');
     random.mockReturnValue(0);
     expect(createSeed()).toBe(0);
