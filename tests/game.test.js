@@ -184,18 +184,37 @@ describe('Pausing', () => {
   it.each([
     ['Space', () => press('Space')],
     ['the button', () => $('.js-pause-btn').click()],
-  ])('with %s stops the piece until pressed again', async (_, togglePause) => {
-    await startGame('yellow');
-    togglePause();
-    tick(3);
-    press('ArrowLeft');
-    expect(playfield()[0]).toBe('.....yy...');
+  ])(
+    'given a falling piece, when the game is paused with %s, then the piece stops until it is pressed again',
+    async (_, togglePause) => {
+      await startGame('yellow');
+      togglePause();
+      tick(3);
+      press('ArrowLeft');
+      expect(playfield()[0]).toBe('.....yy...');
 
-    togglePause();
-    tick();
-    press('ArrowLeft');
-    expect(playfield().slice(0, 2)).toEqual(['..........', '....yy....']);
-  });
+      togglePause();
+      tick();
+      press('ArrowLeft');
+      expect(playfield().slice(0, 2)).toEqual(['..........', '....yy....']);
+    }
+  );
+
+  it.each(['ArrowDown', 'ArrowUp', 'KeyD', 'KeyA', 'KeyS'])(
+    'given a paused game, when %s is pressed, then nothing changes until the game is resumed',
+    async (code) => {
+      await startGame('purple', 'yellow', 'red', 'green');
+      const view = () => [playfield(), queue(), held()];
+      const before = view();
+      press('Space');
+      press(code);
+      expect(view()).toEqual(before);
+
+      press('Space');
+      press(code);
+      expect(view()).not.toEqual(before);
+    }
+  );
 });
 
 describe('Losing', () => {
