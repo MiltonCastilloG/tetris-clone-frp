@@ -73,3 +73,9 @@ export const getValidRotationKick =
 const topBooleanReducer = (acc, value) => acc || value;
 export const checkTetrominoCollisionTop = (tetromino) =>
   tetromino.map(checkTopBorder).reduce(topBooleanReducer);
+
+// For a piece that cannot fall. Some pieces appear below the top row, so
+// touching it is not enough: they can also appear on locked cells.
+export const checkTetrominoOutOfRoom = (getLockedMap) => (tetromino) =>
+  checkTetrominoCollisionTop(tetromino) ||
+  !checkBlocksCollision(tetromino, getLockedMap());

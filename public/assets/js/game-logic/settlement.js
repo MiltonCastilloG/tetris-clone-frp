@@ -1,5 +1,5 @@
 import { pipe, findLinesToClear } from '../shared/utils.js';
-import { checkTetrominoCollisionTop } from '../shared/collision.js';
+import { checkTetrominoOutOfRoom } from '../shared/collision.js';
 import { getRandomTetromino } from './tetromino.js';
 import {
   removeFallingPiece,
@@ -45,7 +45,7 @@ export const createSettlement = ({
     addTetrominoToBoard(newTetromino);
   };
   const settleCurrentTetrominoIfSafe = () => {
-    if (!pipe(getCurrentTetromino, checkTetrominoCollisionTop)()) {
+    if (!pipe(getCurrentTetromino, checkTetrominoOutOfRoom(lockedMapState))()) {
       settleCurrentTetromino();
     }
   };
