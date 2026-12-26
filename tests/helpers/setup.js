@@ -1,15 +1,8 @@
 import { afterEach, beforeEach, vi } from 'vitest';
 import { createCanvasContext } from './canvas.js';
+import { recordListeners, removeListeners } from './listeners.js';
 
-// The page's scripts listen on document and window, which outlive each test.
-const listeners = [];
-[document, window].forEach((target) => {
-  const add = target.addEventListener.bind(target);
-  target.addEventListener = (...args) => {
-    listeners.push([target, args]);
-    add(...args);
-  };
-});
+recordListeners();
 
 // What jsdom doesn't have.
 beforeEach(() => {
@@ -25,9 +18,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  listeners
-    .splice(0)
-    .forEach(([target, args]) => target.removeEventListener(...args));
+  removeListeners();
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.resetModules();

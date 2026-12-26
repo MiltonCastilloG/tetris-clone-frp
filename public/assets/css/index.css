@@ -53,6 +53,10 @@ html.dark {
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   height: 100%;
@@ -154,8 +158,7 @@ html.embed body {
   max-width: 18rem;
 }
 
-.initial-btn,
-.game-hash-btn {
+.initial-btn {
   appearance: none;
   font-family: inherit;
   font-size: 0.875rem;
@@ -208,53 +211,46 @@ html.dark .btn-secondary:hover {
 }
 
 .initial-btn:active,
-.game-hash-btn:active,
 .board-btn:active {
   transform: translateY(1px);
 }
 
 .initial-btn:focus-visible,
-.game-hash-btn:focus-visible,
-.game-hash:focus-visible,
 .board-btn:focus-visible {
   outline: 2px solid var(--cm-focus-ring);
   outline-offset: 2px;
 }
 
-/* Restore saved game inline form */
-.restore-form {
-  display: none;
-  width: 100%;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-.restore-form.is-open,
-.restore-form:has(.js-game-hash[style*='visible']) {
-  display: flex;
-}
-
-.game-hash {
-  flex: 1 1 auto;
-  min-width: 0;
+.link-error {
   margin: 0;
-  padding: 0.6875rem 1rem;
-  font-family: inherit;
   font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--cm-ink);
+}
+
+/* Short message after copying a link */
+.copy-message {
+  position: fixed;
+  left: 50%;
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  z-index: 1;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
   color: var(--cm-ink);
   background-color: var(--cm-surface);
-  border: 1px solid var(--cm-border);
+  border: 1px solid var(--cm-border-strong);
   border-radius: 9999px;
+  box-shadow: var(--cm-shadow);
+  pointer-events: none;
 }
 
-.game-hash::placeholder {
-  color: var(--cm-ink-muted);
-  opacity: 0.75;
-}
-
-.game-hash-btn {
-  flex: 0 0 auto;
-  padding: 0.6875rem 1.25rem;
+/* Keeps its place in the page while empty, so that its text is announced */
+.copy-message:empty {
+  opacity: 0;
 }
 
 /* Keyboard controls legend */
@@ -701,7 +697,6 @@ h3,
 
 @media (prefers-reduced-motion: reduce) {
   .initial-btn,
-  .game-hash-btn,
   .board-btn {
     transition: none;
   }

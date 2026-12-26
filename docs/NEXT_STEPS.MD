@@ -219,7 +219,7 @@ Actions:
 
 Files:
 
-- `public/assets/js/game.js`, `board.js`, `api.js`, `collision.js`, `utils.js`, `config/settings.js`, and any module still using legacy names.
+- `public/assets/js/game.js`, `board.js`, `collision.js`, `utils.js`, `config/settings.js`, and any module still using legacy names.
 
 Actions:
 
@@ -302,12 +302,11 @@ Files (expected once a tool is chosen):
 
 - `package.json` / lockfile
 - `public/index.html` (script `src` if build output path changes)
-- optional: `server.js` or a small wrapper if `/upload/game` and `/fetch/game` stay on Node while static assets are served by Vite middleware
 
 Actions:
 
 - Compare **esbuild** (CLI or programmatic) vs **Vite** for dev + production build.
-- Optionally add a minimal **Express** app that serves `public/` and proxies or implements the same JSON save/load routes instead of hand-rolled `http`; **Nest** / **Next** are heavier than this repo usually needs.
+- Optionally add a minimal **Express** app that serves `public/` instead of hand-rolled `http`; **Nest** / **Next** are heavier than this repo usually needs.
 - Keep game source as ESM modules; bundler should mainly change how assets are delivered (and optionally minify).
 - Document chosen commands (e.g. `pnpm dev`, `pnpm build`) and output directory for deployment.
 
@@ -330,7 +329,7 @@ Actions:
 
 - Pick or inherit an AWS deploy approach when exploration settles — nothing prescriptive yet.
 - Deploy prod build; wire env config as needed.
-- Smoke-test: load, play, save/load if applicable.
+- Smoke-test: load, play, share and continue links.
 - Capture what worked in `docs/DEPLOYMENT.md` if a deploy happens.
 
 ## Suggested execution order

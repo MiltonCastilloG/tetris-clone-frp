@@ -1,5 +1,4 @@
 import { TETROMINO_DEFINITIONS } from '../lib/tetromino-definitions.js';
-import { TETROMINO_COLORS } from '../lib/tetrominoes.js';
 
 const translateStateBlocks = ({ blocks, offsetX = 0 }, spawnAnchor) =>
   blocks.map((block) => ({
@@ -18,12 +17,6 @@ const getNewTetromino = (definition) => ({
   tetromino: buildTetrominoStates(definition),
   orientation: 0,
 });
-
-export const getRandomTetromino = () => {
-  const color =
-    TETROMINO_COLORS[Math.floor(Math.random() * TETROMINO_COLORS.length)];
-  return getNewTetromino(TETROMINO_DEFINITIONS[color]);
-};
 
 export const getSpecificTetromino = (color) =>
   getNewTetromino(TETROMINO_DEFINITIONS[color]);

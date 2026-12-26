@@ -88,36 +88,20 @@
       <section class="menu-card column-container" aria-label="Tetris menu">
         <h1 class="menu-title">Tetris</h1>
         <div class="menu-actions">
+          <p class="js-link-error link-error" role="alert" hidden>
+            This link can't be opened.
+          </p>
+          <button
+            type="button"
+            class="js-link-start-btn initial-btn btn-primary"
+            hidden
+          ></button>
           <button
             type="button"
             class="js-game-start-btn game-start-btn initial-btn btn-primary"
           >
             Play game
           </button>
-          <!-- server-save:start -->
-          <button
-            type="button"
-            class="js-load-btn load-btn initial-btn btn-secondary"
-          >
-            Restore saved game
-          </button>
-          <div class="restore-form">
-            <input
-              type="text"
-              class="js-game-hash game-hash"
-              placeholder="Enter game code"
-              aria-label="Saved game code"
-              style="visibility: hidden"
-            />
-            <button
-              type="button"
-              class="js-game-hash-btn game-hash-btn btn-primary"
-              style="visibility: hidden"
-            >
-              Restore
-            </button>
-          </div>
-          <!-- server-save:end -->
         </div>
         <div class="controls-help" aria-label="Keyboard controls">
           <div class="controls-group">
@@ -179,13 +163,12 @@
                   </svg>
                 </button>
               </div>
-              <!-- server-save:start -->
               <div class="mobile-control-tile">
                 <button
                   type="button"
-                  class="js-upload-game-btn board-btn upload-game-btn"
-                  aria-label="Save game to server"
-                  title="Save game to server"
+                  class="js-share-run-btn board-btn"
+                  aria-label="Share this run"
+                  title="Share this run"
                 >
                   <svg
                     class="board-btn-icon"
@@ -197,15 +180,36 @@
                     stroke-linejoin="round"
                     aria-hidden="true"
                   >
-                    <path d="M12 16V7" />
-                    <path d="m8.5 10.5 3.5-3.5 3.5 3.5" />
-                    <path
-                      d="M20 16.5a4.5 4.5 0 0 0-1.2-8.84A6 6 0 0 0 7.1 6.5 4.5 4.5 0 0 0 4 15.3"
-                    />
+                    <circle cx="18" cy="5" r="3" />
+                    <circle cx="6" cy="12" r="3" />
+                    <circle cx="18" cy="19" r="3" />
+                    <path d="m8.6 13.5 6.8 4" />
+                    <path d="m15.4 6.5-6.8 4" />
                   </svg>
                 </button>
               </div>
-              <!-- server-save:end -->
+              <div class="js-continue-later mobile-control-tile">
+                <button
+                  type="button"
+                  class="js-continue-later-btn board-btn"
+                  aria-label="Continue later"
+                  title="Continue later"
+                >
+                  <svg
+                    class="board-btn-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
           <div class="row-container panel-score score-container">
@@ -220,6 +224,7 @@
         <canvas class="js-board board panel-board"></canvas>
       </div>
     </div>
+    <p class="js-copy-message copy-message" role="status"></p>
     <script type="module" src="./assets/js/game-render/menu.js"></script>
   </body>
 </html>

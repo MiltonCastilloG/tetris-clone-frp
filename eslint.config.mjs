@@ -4,7 +4,7 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: ['**/node_modules/**', '**/saved_games/**', '**/dist-static/**'],
+    ignores: ['**/node_modules/**', '**/dist-static/**'],
   },
   js.configs.recommended,
   {

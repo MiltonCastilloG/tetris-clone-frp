@@ -52,6 +52,16 @@ _Avoid_: ghost blocks, shadow piece
 Moving the **active piece** instantly to its **rest position**, then **settling**.
 _Avoid_: drop, slam (without “hard”)
 
+### Runs
+
+**Run**:
+The endless order of pieces a game is played with, decided by its **seed**. Sharing a run shares the pieces, not the moves.
+_Avoid_: replay, save
+
+**Seed**:
+The whole number a **run** is made from; the same seed always gives the same pieces in the same order.
+_Avoid_: hash, game code
+
 ### Queue and hold
 
 **Queue**:

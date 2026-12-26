@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { updateTetrominoPosition } from '../../public/assets/js/game-logic/reducers.js';
 import {
+  createSeed,
+  getTetrominoAt,
+} from '../../public/assets/js/game-logic/piece-sequence.js';
+import {
   currentTetromino,
-  getRandomTetromino,
   getSpecificTetromino,
 } from '../../public/assets/js/game-logic/tetromino.js';
 import { TETROMINO_COLORS } from '../../public/assets/js/lib/tetrominoes.js';
@@ -10,6 +13,22 @@ import { TETROMINO_COLORS } from '../../public/assets/js/lib/tetrominoes.js';
 const cells = (piece) => currentTetromino(piece).map(({ x, y }) => `${x},${y}`);
 const act = (piece, ...actions) =>
   actions.reduce(updateTetrominoPosition, piece);
+
+// The first pieces of seed 20261224.
+const FIXED = [
+  'green',
+  'yellow',
+  'purple',
+  'green',
+  'green',
+  'blue',
+  'orange',
+  'purple',
+  'yellow',
+  'purple',
+  'yellow',
+  'yellow',
+];
 
 describe('Pieces', () => {
   it('appear at the top, centered, in orientation 0', () => {
@@ -30,11 +49,33 @@ describe('Pieces', () => {
     });
   });
 
-  it('are drawn at random from all seven', () => {
-    const drawn = new Set(
-      Array.from({ length: 500 }, () => getRandomTetromino().color)
-    );
-    expect([...drawn].sort()).toEqual([...TETROMINO_COLORS].sort());
+  const colorsFrom = (seed, length) =>
+    Array.from({ length }, (_, index) => getTetrominoAt(seed, index).color);
+
+  it.each([0, 1, 4294967295])(
+    'are drawn about equally often from all seven with seed %i',
+    (seed) => {
+      const colors = colorsFrom(seed, 7000);
+      TETROMINO_COLORS.forEach((color) => {
+        const times = colors.filter((drawn) => drawn === color).length;
+        expect(times).toBeGreaterThan(850);
+        expect(times).toBeLessThan(1150);
+      });
+    }
+  );
+
+  // Links already shared depend on this: never change the expected pieces.
+  it('always come in the same order for a seed', () => {
+    expect(colorsFrom(20261224, 12)).toEqual(FIXED);
+    expect(colorsFrom(20261225, 12)).not.toEqual(FIXED);
+  });
+
+  it('come from a seed that fits in a link', () => {
+    const random = vi.spyOn(Math, 'random');
+    random.mockReturnValue(0);
+    expect(createSeed()).toBe(0);
+    random.mockReturnValue(1 - Number.EPSILON / 2);
+    expect(createSeed()).toBe(4294967295);
   });
 
   it('move one cell down, left or right', () => {

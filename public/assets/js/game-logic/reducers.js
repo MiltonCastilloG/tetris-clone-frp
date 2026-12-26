@@ -74,6 +74,7 @@ export const updateBoardData = (state, action) => {
         ...state,
         hold: action.newTetromino,
         tetrominoQueue: state.tetrominoQueue,
+        drawn: state.drawn + 1,
       };
     }
     case 'COMPLETE_LANDING': {
@@ -82,6 +83,7 @@ export const updateBoardData = (state, action) => {
       return {
         ...state,
         tetrominoQueue: state.tetrominoQueue,
+        drawn: state.drawn + 1,
         lockHold: false,
         totalLines: state.totalLines + action.linesCleared,
         score: state.score + state.scoreByLineClear[action.linesCleared - 1],
@@ -93,6 +95,7 @@ export const updateBoardData = (state, action) => {
       return {
         ...state,
         tetrominoQueue: state.tetrominoQueue,
+        drawn: state.drawn + 1,
         lockHold: false,
       };
     }

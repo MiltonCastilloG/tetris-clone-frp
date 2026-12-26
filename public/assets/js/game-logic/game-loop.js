@@ -9,8 +9,11 @@ export const wireGameLoop = ({
   clearGroundDelayClockTicks,
   consumeGroundContactTick,
   settleCurrentTetromino,
+  isPaused,
 }) => {
-  const actionTicks = ticks.map(canCurrentTetrominoMoveDown);
+  const actionTicks = ticks
+    .filter(() => !isPaused())
+    .map(canCurrentTetrominoMoveDown);
   const movementTicks = actionTicks.filter((inBorder) => inBorder);
   const landingTicks = actionTicks
     .filter((inBorder) => !inBorder)
