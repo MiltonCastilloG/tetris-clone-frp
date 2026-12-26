@@ -9,14 +9,14 @@ import { findLinesToClear } from '../../public/assets/js/shared/utils.js';
 import { lockedMap } from '../helpers/locked-map.js';
 
 describe('Line clears', () => {
-  it('find only the full rows', () => {
+  it('given full and unfinished rows, when looking for rows to clear, then only the full ones are found', () => {
     expect(
       findLinesToClear(lockedMap('rrrrrrrrrr', 'rrrr.rrrrr', 'rrrrrrrrrr'))
     ).toEqual([17, 19]);
     expect(findLinesToClear(lockedMap())).toEqual([]);
   });
 
-  it('remove those rows and drop the ones above', () => {
+  it('given full rows between unfinished ones, when they clear, then they go away and the rows above drop', () => {
     const cleared = updateLockedMap(
       lockedMap('r.........', 'rrrrrrrrrr', '.r........', 'rrrrrrrrrr'),
       { type: 'CLEAR_LINES', yPositions: [17, 19] }
@@ -29,19 +29,22 @@ describe('Line clears', () => {
     [2, 100],
     [3, 300],
     [4, 400],
-  ])('of %i rows add %i points', (linesCleared, points) => {
-    const { score, totalLines } = updateBoardData(
-      {
-        tetrominoQueue: [],
-        score: 1000,
-        totalLines: 10,
-        scoreByLineClear: BASE_LINE_CLEAR_SCORE,
-      },
-      { type: 'COMPLETE_LANDING', linesCleared }
-    );
-    expect(score).toBe(1000 + points);
-    expect(totalLines).toBe(10 + linesCleared);
-  });
+  ])(
+    'given a score of 1000 and 10 lines, when %i rows clear at once, then %i points and those lines are added',
+    (linesCleared, points) => {
+      const { score, totalLines } = updateBoardData(
+        {
+          tetrominoQueue: [],
+          score: 1000,
+          totalLines: 10,
+          scoreByLineClear: BASE_LINE_CLEAR_SCORE,
+        },
+        { type: 'COMPLETE_LANDING', linesCleared }
+      );
+      expect(score).toBe(1000 + points);
+      expect(totalLines).toBe(10 + linesCleared);
+    }
+  );
 });
 
 describe('Delay clock', () => {
@@ -51,11 +54,11 @@ describe('Delay clock', () => {
     return ticks;
   };
 
-  it('settles a piece two ticks after it touches the ground', () => {
+  it('given a piece that touches the ground, when two more ticks pass, then it settles', () => {
     expect(ticksToSettle(createDelayClock())).toBe(3);
   });
 
-  it('starts again when the piece moves, at most 15 times', () => {
+  it('given a piece on the ground, when it keeps moving, then the delay starts again, at most 15 times', () => {
     const clock = createDelayClock();
     clock.consumeGroundContactTick();
     for (let moves = 0; moves < 15; moves += 1) {
@@ -67,7 +70,7 @@ describe('Delay clock', () => {
     expect(clock.consumeGroundContactTick()).toBe(true);
   });
 
-  it('starts from zero for a new piece', () => {
+  it('given a delay already running, when a new piece appears, then the delay starts from zero', () => {
     const clock = createDelayClock();
     clock.consumeGroundContactTick();
     clock.consumeGroundContactTick();
