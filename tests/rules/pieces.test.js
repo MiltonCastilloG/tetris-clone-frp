@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { updateTetrominoPosition } from '../../public/assets/js/game-logic/reducers.js';
 import {
+  createSeed,
+  getTetrominoAt,
+} from '../../public/assets/js/game-logic/piece-sequence.js';
+import {
   currentTetromino,
-  getRandomTetromino,
   getSpecificTetromino,
 } from '../../public/assets/js/game-logic/tetromino.js';
 import { TETROMINO_DEFINITIONS } from '../../public/assets/js/lib/tetromino-definitions.js';
@@ -11,6 +14,22 @@ import { TETROMINO_COLORS } from '../../public/assets/js/lib/tetrominoes.js';
 const cells = (piece) => currentTetromino(piece).map(({ x, y }) => `${x},${y}`);
 const act = (piece, ...actions) =>
   actions.reduce(updateTetrominoPosition, piece);
+
+// The first pieces of seed 20261224.
+const FIXED = [
+  'green',
+  'yellow',
+  'purple',
+  'green',
+  'green',
+  'blue',
+  'orange',
+  'purple',
+  'yellow',
+  'purple',
+  'yellow',
+  'yellow',
+];
 
 describe('Pieces', () => {
   it('given each of the seven pieces, when it appears, then it is at the top, centered and in orientation 0', () => {
@@ -31,11 +50,33 @@ describe('Pieces', () => {
     });
   });
 
-  it('given a random draw, when 500 pieces are drawn, then all seven come up', () => {
-    const drawn = new Set(
-      Array.from({ length: 500 }, () => getRandomTetromino().color)
-    );
-    expect([...drawn].sort()).toEqual([...TETROMINO_COLORS].sort());
+  const colorsFrom = (seed, length) =>
+    Array.from({ length }, (_, index) => getTetrominoAt(seed, index).color);
+
+  it.each([0, 1, 4294967295])(
+    'given seed %i, when 7000 pieces are drawn, then all seven come up about equally often',
+    (seed) => {
+      const colors = colorsFrom(seed, 7000);
+      TETROMINO_COLORS.forEach((color) => {
+        const times = colors.filter((drawn) => drawn === color).length;
+        expect(times).toBeGreaterThan(850);
+        expect(times).toBeLessThan(1150);
+      });
+    }
+  );
+
+  // Links already shared depend on this: never change the expected pieces.
+  it('given a seed, when its pieces are drawn, then they always come in the same order', () => {
+    expect(colorsFrom(20261224, 12)).toEqual(FIXED);
+    expect(colorsFrom(20261225, 12)).not.toEqual(FIXED);
+  });
+
+  it('given the lowest and highest random values, when a seed is made, then it fits in a link', () => {
+    const random = vi.spyOn(Math, 'random');
+    random.mockReturnValue(0);
+    expect(createSeed()).toBe(0);
+    random.mockReturnValue(1 - Number.EPSILON / 2);
+    expect(createSeed()).toBe(4294967295);
   });
 
   it('given a piece, when it moves down, left or right, then every cell moves one step that way', () => {

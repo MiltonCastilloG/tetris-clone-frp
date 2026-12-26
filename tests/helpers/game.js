@@ -29,23 +29,30 @@ export const rows = (...bottom) => [
   ...bottom,
 ];
 
-// Colors come out in this order, then start again.
-const fixRandomPieces = (colors) => {
-  let drawn = 0;
-  vi.spyOn(Math, 'random').mockImplementation(() => {
-    const color = colors[drawn % colors.length];
-    drawn += 1;
-    return (TETROMINO_COLORS.indexOf(color) + 0.5) / TETROMINO_COLORS.length;
+const SEQUENCE_MODULE = '../../public/assets/js/game-logic/piece-sequence.js';
+
+// Colors come out in this order, then start again, whatever the seed.
+const fixPieces = (colors) =>
+  vi.doMock(SEQUENCE_MODULE, async (importOriginal) => {
+    const { getSpecificTetromino } =
+      await import('../../public/assets/js/game-logic/tetromino.js');
+    const getTetrominoAt = (_, index) =>
+      getSpecificTetromino(colors[index % colors.length]);
+    return {
+      ...(await importOriginal()),
+      getTetrominoAt,
+      getNextTetromino: ({ seed, drawn }) => getTetrominoAt(seed, drawn),
+    };
   });
-};
 
 const drawnPieces = (selector) =>
   $(selector)
     .getContext('2d')
     .fills.filter(({ color }) => TETROMINO_COLORS.includes(color));
 
-/** Opens the page on its menu. */
-export const openPage = async () => {
+/** Opens the page on its menu, from a link if its "#" part is given. */
+export const openPage = async (hash = '') => {
+  window.history.replaceState(null, '', `/${hash}`);
   document.body.innerHTML = new DOMParser().parseFromString(
     page,
     'text/html'
@@ -55,8 +62,9 @@ export const openPage = async () => {
 
 /** Opens the page and starts a game: first the falling piece, then the queue. */
 export const startGame = async (...colors) => {
-  fixRandomPieces(colors);
+  fixPieces(colors);
   await openPage();
+  vi.doUnmock(SEQUENCE_MODULE);
   $('.js-game-start-btn').click();
 };
 

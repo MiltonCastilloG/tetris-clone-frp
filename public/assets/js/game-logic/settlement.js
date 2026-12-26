@@ -1,6 +1,6 @@
 import { pipe, findLinesToClear } from '../shared/utils.js';
 import { checkTetrominoOutOfRoom } from '../shared/collision.js';
-import { getRandomTetromino } from './tetromino.js';
+import { getNextTetromino } from './piece-sequence.js';
 import {
   removeFallingPiece,
   addTetrominoToBoard,
@@ -19,7 +19,7 @@ export const createSettlement = ({
 }) => {
   const settleCurrentTetromino = () => {
     const newTetromino = boardData.getState().tetrominoQueue[0];
-    const nextTetromino = getRandomTetromino();
+    const nextTetromino = getNextTetromino(boardData.getState());
 
     resetDelayClockTicksForNewPiece();
     removeFallingPiece();

@@ -1,9 +1,16 @@
-import { ENABLE_SERVER_SAVE } from '../config/features.js';
-import {
-  createFreshGamePayload,
-  createLoadedGamePayload,
-  startGameLoop,
-} from '../initGame.js';
+import { createRunStates } from '../game-logic/game-states.js';
+import { readLink } from '../game-logic/links.js';
+import { createSeed } from '../game-logic/piece-sequence.js';
+import { startGame } from '../initGame.js';
+
+const LINK_BUTTON_NAMES = { run: 'Play this run', game: 'Continue game' };
+
+const startBtn = document.querySelector('.js-game-start-btn');
+const linkBtn = document.querySelector('.js-link-start-btn');
+const linkError = document.querySelector('.js-link-error');
+
+let openedLink = null;
+let isPlaying = false;
 
 const showBoard = () => {
   document.querySelector('.music').play();
@@ -11,36 +18,30 @@ const showBoard = () => {
   document.querySelector('.game-container').style.visibility = 'visible';
 };
 
-document.querySelector('.js-game-start-btn').addEventListener('click', () => {
-  const states = createFreshGamePayload();
+const play = (states) => {
+  isPlaying = true;
   showBoard();
-  startGameLoop(states);
+  startGame(states);
+};
+
+const showOpenedLink = () => {
+  const { hash } = window.location;
+  openedLink = hash ? readLink(hash) : null;
+
+  linkBtn.hidden = !openedLink;
+  linkBtn.textContent = openedLink ? LINK_BUTTON_NAMES[openedLink.type] : '';
+  linkError.hidden = !hash || openedLink !== null;
+  startBtn.classList.toggle('btn-primary', !openedLink);
+  startBtn.classList.toggle('btn-secondary', openedLink !== null);
+};
+
+startBtn.addEventListener('click', () => play(createRunStates(createSeed())));
+linkBtn.addEventListener('click', () => play(openedLink.states));
+
+// Opening a link in a tab that already shows the game doesn't load the page.
+window.addEventListener('hashchange', () => {
+  if (isPlaying) window.location.reload();
+  else showOpenedLink();
 });
 
-if (ENABLE_SERVER_SAVE) {
-  const loadBtn = document.querySelector('.js-load-btn');
-  const hashInput = document.querySelector('.js-game-hash');
-  const hashBtn = document.querySelector('.js-game-hash-btn');
-
-  const showInputForFetch = () => {
-    loadBtn.style.display = 'none';
-    const restoreForm = hashInput.closest('.restore-form');
-    if (restoreForm) {
-      restoreForm.classList.add('is-open');
-    }
-    hashInput.style.visibility = 'visible';
-    hashBtn.style.visibility = 'visible';
-    hashInput.focus();
-  };
-
-  if (loadBtn && hashInput && hashBtn) {
-    loadBtn.addEventListener('click', showInputForFetch);
-
-    hashBtn.addEventListener('click', async () => {
-      const hash = hashInput.value;
-      const states = await createLoadedGamePayload(hash);
-      showBoard();
-      startGameLoop(states);
-    });
-  }
-}
+showOpenedLink();

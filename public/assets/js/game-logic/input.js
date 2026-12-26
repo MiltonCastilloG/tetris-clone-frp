@@ -6,10 +6,8 @@ import {
 import { updateTetrominoColor } from '../game-render/board.js';
 import { keyDowns } from './streams.js';
 import { Stream } from '../lib/stream.js';
-import {
-  getRandomTetromino,
-  getSpecificTetromino,
-} from './tetromino.js';
+import { getNextTetromino } from './piece-sequence.js';
+import { getSpecificTetromino } from './tetromino.js';
 
 export const wireInput = ({
   tetromino,
@@ -91,7 +89,7 @@ export const wireInput = ({
       boardData.dispatch({
         type: 'HOLD&TETROMINO',
         newTetromino: fallingTetromino,
-        lastInBank: getRandomTetromino(),
+        lastInBank: getNextTetromino(boardData.getState()),
       });
     else boardData.dispatch({ type: 'HOLD', newTetromino: fallingTetromino });
 
