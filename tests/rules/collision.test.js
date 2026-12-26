@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { getSpecificTetromino } from '../../public/assets/js/game-logic/tetromino.js';
+import {
+  currentTetromino,
+  getSpecificTetromino,
+} from '../../public/assets/js/game-logic/tetromino.js';
 import {
   checkTetrominoCollisionBottom,
   checkTetrominoCollisionLeft,
   checkTetrominoCollisionRight,
   checkTetrominoCollisionTop,
+  checkTetrominoOutOfRoom,
   getValidRotationKick,
 } from '../../public/assets/js/shared/collision.js';
 import { lockedMap } from '../helpers/locked-map.js';
@@ -29,7 +33,7 @@ const on =
 describe('Collisions', () => {
   const empty = on(lockedMap());
 
-  it('stop a piece at the walls and the floor', () => {
+  it('given an empty board, when a piece is next to a wall or the floor, then it cannot move further that way', () => {
     const left = empty(checkTetrominoCollisionLeft);
     const right = empty(checkTetrominoCollisionRight);
     const down = empty(checkTetrominoCollisionBottom);
@@ -42,7 +46,7 @@ describe('Collisions', () => {
       .toEqual([true, false]);
   });
 
-  it('stop a piece at locked cells', () => {
+  it('given locked cells beside or below a piece, when it tries to move there, then it cannot', () => {
     const map = on(lockedMap('....r..r..', '..........'));
     const piece = pieceAt('yellow', 0, 17);
 
@@ -53,9 +57,22 @@ describe('Collisions', () => {
     ).toBe(false);
   });
 
-  it('tell when a piece touches the top row', () => {
+  it('given a piece near the top, when any of its cells is on the top row, then it touches the top', () => {
     expect(checkTetrominoCollisionTop([{ y: 0 }, { y: 1 }])).toBe(true);
     expect(checkTetrominoCollisionTop([{ y: 1 }, { y: 2 }])).toBe(false);
+  });
+});
+
+describe('Out of room', () => {
+  const outOfRoom = (map, piece) =>
+    checkTetrominoOutOfRoom(() => map)(currentTetromino(piece));
+
+  it('given an empty or a stacked board, when a piece is on the top row or on locked cells, then it is out of room', () => {
+    const full = lockedMap(...Array(19).fill('rrrrr.....'));
+    expect(outOfRoom(lockedMap(), pieceAt('purple', 0, 0))).toBe(false);
+    expect(outOfRoom(lockedMap(), pieceAt('yellow', 0, 0))).toBe(true);
+    expect(outOfRoom(full, pieceAt('purple', 0, 0))).toBe(true);
+    expect(outOfRoom(full, pieceAt('purple', 3, 0))).toBe(false);
   });
 });
 
@@ -63,14 +80,14 @@ describe('Rotation kicks', () => {
   const kick = (map, piece, direction = 1) =>
     getValidRotationKick(() => map, direction)(piece);
 
-  it('are not needed in open space', () => {
+  it('given open space around a piece, when it rotates, then it is not shifted', () => {
     expect(kick(lockedMap(), pieceAt('purple', 0, 5))).toEqual({
       dx: 0,
       dy: 0,
     });
   });
 
-  it('push the piece away from a wall', () => {
+  it('given a long piece against a wall, when it rotates, then it is shifted one cell away', () => {
     expect(kick(lockedMap(), pieceAt('lightblue', -4, 5, 3))).toEqual({
       dx: 1,
       dy: 0,
@@ -81,14 +98,25 @@ describe('Rotation kicks', () => {
     });
   });
 
-  it('push the piece up from the floor', () => {
+  it('given a long piece whose far side is against a wall, when it rotates, then it is shifted two cells away', () => {
+    expect(kick(lockedMap(), pieceAt('lightblue', -5, 5, 1))).toEqual({
+      dx: 2,
+      dy: 0,
+    });
+    expect(kick(lockedMap(), pieceAt('lightblue', 5, 5, 3))).toEqual({
+      dx: -2,
+      dy: 0,
+    });
+  });
+
+  it('given a piece on the floor, when it rotates, then it is shifted one cell up', () => {
     expect(kick(lockedMap(), pieceAt('purple', 0, 18, 2))).toEqual({
       dx: 0,
       dy: -1,
     });
   });
 
-  it('do not exist when the piece has no room', () => {
+  it('given a piece in a well one cell wide, when it tries to rotate, then no shift makes it fit', () => {
     const well = Array(20).fill('rrrrr.rrrr');
     expect(kick(lockedMap(...well), pieceAt('lightblue', 0, 5, 1))).toBeNull();
   });

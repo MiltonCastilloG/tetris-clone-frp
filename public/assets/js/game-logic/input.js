@@ -19,7 +19,9 @@ export const wireInput = ({
   resetDelayClockTicksFromMovement,
   resetDelayClockTicksForNewPiece,
   settleCurrentTetrominoIfSafe,
+  isPaused,
 }) => {
+  const unpausedKeyDowns = keyDowns.filter(() => !isPaused());
   const isDown = (event) => 'ArrowDown' === event.code;
   const ROTATE_LEFT = -1;
   const ROTATE_RIGHT = 1;
@@ -32,7 +34,7 @@ export const wireInput = ({
     .filter(isRotateRight)
     .map(() => ROTATE_RIGHT);
   const rotateKeyDowns = Stream.merge(rotateLeftKeyDowns, rotateRightKeyDowns);
-  const downKeyDowns = keyDowns.filter(isDown);
+  const downKeyDowns = unpausedKeyDowns.filter(isDown);
   const safeRotateKeyDowns = rotateKeyDowns
     .map((rotationDirection) => ({
       rotationDirection,
@@ -65,7 +67,7 @@ export const wireInput = ({
   });
 
   const isUp = (event) => 'ArrowUp' === event.code;
-  const hardDropKeyDowns = keyDowns.filter(isUp);
+  const hardDropKeyDowns = unpausedKeyDowns.filter(isUp);
   hardDropKeyDowns.subscribe(() => {
     while (canCurrentTetrominoMoveDown()) {
       tetromino.dispatch({ type: 'DOWN' });
@@ -75,7 +77,7 @@ export const wireInput = ({
   });
 
   const isD = (event) => 'KeyD' === event.code;
-  const dKeyDowns = keyDowns
+  const dKeyDowns = unpausedKeyDowns
     .filter(isD)
     .filter(() => !boardData.getState().lockHold);
   dKeyDowns.subscribe(() => {

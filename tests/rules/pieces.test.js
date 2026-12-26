@@ -8,6 +8,7 @@ import {
   currentTetromino,
   getSpecificTetromino,
 } from '../../public/assets/js/game-logic/tetromino.js';
+import { TETROMINO_DEFINITIONS } from '../../public/assets/js/lib/tetromino-definitions.js';
 import { TETROMINO_COLORS } from '../../public/assets/js/lib/tetrominoes.js';
 
 const cells = (piece) => currentTetromino(piece).map(({ x, y }) => `${x},${y}`);
@@ -31,7 +32,7 @@ const FIXED = [
 ];
 
 describe('Pieces', () => {
-  it('appear at the top, centered, in orientation 0', () => {
+  it('given each of the seven pieces, when it appears, then it is at the top, centered and in orientation 0', () => {
     const starts = Object.fromEntries(
       TETROMINO_COLORS.map((color) => [
         color,
@@ -78,7 +79,7 @@ describe('Pieces', () => {
     expect(createSeed()).toBe(4294967295);
   });
 
-  it('move one cell down, left or right', () => {
+  it('given a piece, when it moves down, left or right, then every cell moves one step that way', () => {
     const piece = getSpecificTetromino('yellow');
     expect(cells(act(piece, { type: 'DOWN' }))).toEqual([
       '5,1',
@@ -100,7 +101,7 @@ describe('Pieces', () => {
     ]);
   });
 
-  it('keep their position when they rotate', () => {
+  it('given a piece that has moved, when it rotates, then it keeps its position', () => {
     const moved = act(
       getSpecificTetromino('lightblue'),
       { type: 'DOWN' },
@@ -110,7 +111,74 @@ describe('Pieces', () => {
     expect(cells(moved)).toEqual(['6,1', '6,2', '6,3', '6,4']);
   });
 
-  it('return to the first orientation after four turns either way', () => {
+  // Orientations 0 to 3 from left to right, each in a 4x4 box.
+  it.each([
+    [
+      'yellow',
+      '.##.  .##.  .##.  .##.',
+      '.##.  .##.  .##.  .##.',
+      '....  ....  ....  ....',
+      '....  ....  ....  ....',
+    ],
+    [
+      'lightblue',
+      '....  ..#.  ....  .#..',
+      '####  ..#.  ....  .#..',
+      '....  ..#.  ####  .#..',
+      '....  ..#.  ....  .#..',
+    ],
+    [
+      'orange',
+      '###.  .#..  #...  .##.',
+      '..#.  .#..  ###.  .#..',
+      '....  ##..  ....  .#..',
+      '....  ....  ....  ....',
+    ],
+    [
+      'blue',
+      '....  #...  ..#.  ##..',
+      '###.  #...  ###.  .#..',
+      '#...  ##..  ....  .#..',
+      '....  ....  ....  ....',
+    ],
+    [
+      'red',
+      '.##.  .#..  ....  #...',
+      '##..  .##.  .##.  ##..',
+      '....  ..#.  ##..  .#..',
+      '....  ....  ....  ....',
+    ],
+    [
+      'purple',
+      '....  .#..  .#..  .#..',
+      '###.  ##..  ###.  .##.',
+      '.#..  .#..  ....  .#..',
+      '....  ....  ....  ....',
+    ],
+    [
+      'green',
+      '##..  ..#.  ....  .#..',
+      '.##.  .##.  ##..  ##..',
+      '....  .#..  .##.  #...',
+      '....  ....  ....  ....',
+    ],
+  ])(
+    'given a %s piece, when it is in each orientation, then it has the right shape',
+    (color, ...shapes) => {
+      const drawn = TETROMINO_DEFINITIONS[color].states.map(({ blocks }) => {
+        const box = Array.from({ length: 4 }, () => Array(4).fill('.'));
+        blocks.forEach(({ x, y }) => {
+          box[y][x] = '#';
+        });
+        return box.map((row) => row.join(''));
+      });
+      expect(
+        shapes.map((_, y) => drawn.map((box) => box[y]).join('  '))
+      ).toEqual(shapes);
+    }
+  );
+
+  it('given a piece in its first orientation, when it turns four times either way, then it is back in that orientation', () => {
     const turns = (rotationDirection) => {
       const orientations = [];
       let piece = getSpecificTetromino('purple');
@@ -124,7 +192,7 @@ describe('Pieces', () => {
     expect(turns(-1)).toEqual([3, 2, 1, 0]);
   });
 
-  it('shift by the rotation kick when they rotate', () => {
+  it('given a rotation that needs a kick, when the piece rotates, then it shifts by that kick', () => {
     const kicked = act(getSpecificTetromino('lightblue'), {
       type: 'CHANGE_ORIENTATION',
       rotationDirection: 1,

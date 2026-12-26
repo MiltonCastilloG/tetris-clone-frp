@@ -12,17 +12,18 @@ import {
   startGame,
   tick,
 } from './helpers/game.js';
+import { TETROMINO_COLORS } from '../public/assets/js/lib/tetrominoes.js';
 
 const $ = (selector) => document.querySelector(selector);
 
 describe('Starting', () => {
-  it('shows the menu first', async () => {
+  it('given no game has started, when the page opens, then the menu shows and the game is hidden', async () => {
     await openPage();
     expect($('.js-menu-container').style.display).toBe('');
     expect($('.js-game-container').style.visibility).toBe('hidden');
   });
 
-  it('shows an empty board, the first piece, the queue and the music', async () => {
+  it('given the menu, when a game starts, then it shows an empty board, the first piece and the queue, and plays the music', async () => {
     await startGame('purple', 'red', 'blue', 'green');
     expect($('.js-menu-container').style.display).toBe('none');
     expect($('.js-game-container').style.visibility).toBe('visible');
@@ -40,7 +41,7 @@ describe('Starting', () => {
 });
 
 describe('Moving the piece', () => {
-  it('falls one row per tick', async () => {
+  it('given a falling piece, when three ticks pass, then it is three rows lower', async () => {
     await startGame('yellow');
     tick(3);
     expect(playfield().slice(2, 6)).toEqual([
@@ -51,7 +52,7 @@ describe('Moving the piece', () => {
     ]);
   });
 
-  it('moves with the arrows and stops at the walls', async () => {
+  it('given a falling piece, when the left or right arrow is pressed, then it moves that way until it reaches the wall', async () => {
     await startGame('yellow');
     press('ArrowLeft');
     expect(playfield()[0]).toBe('....yy....');
@@ -61,7 +62,7 @@ describe('Moving the piece', () => {
     expect(playfield()[0]).toBe('........yy');
   });
 
-  it('rotates right with S and left with A', async () => {
+  it('given a falling piece, when S or A is pressed, then it rotates right with S and left with A', async () => {
     await startGame('purple');
     tick();
     press('KeyS');
@@ -78,7 +79,7 @@ describe('Moving the piece', () => {
     ]);
   });
 
-  it('stays rotated as it falls', async () => {
+  it('given a rotated piece, when it falls, then it stays rotated', async () => {
     await startGame('purple');
     press('KeyS');
     tick(2);
@@ -89,7 +90,40 @@ describe('Moving the piece', () => {
     ]);
   });
 
-  it('shows a ghost where the piece would land', async () => {
+  it('given an upright long piece against the wall, when it rotates, then it moves away from the wall to fit', async () => {
+    await startGame('lightblue');
+    press('KeyS');
+    press('ArrowRight', 9);
+    expect(playfield()[2]).toBe('.........c');
+    press('KeyS');
+    expect(playfield()[2]).toBe('......cccc');
+  });
+
+  it('given an upright long piece in a narrow well, when S or A is pressed, then it does not rotate', async () => {
+    await startGame('yellow', 'yellow', 'yellow', 'lightblue');
+    for (let i = 0; i < 3; i += 1) {
+      press('ArrowRight', 2);
+      press('ArrowUp');
+    }
+    press('KeyS');
+    press('ArrowRight', 4);
+    tick(15);
+    const inTheWell = playfield();
+    expect(inTheWell.slice(14)).toEqual([
+      '.......yy.',
+      '.......yyc',
+      '.......yyc',
+      '.......yyc',
+      '.......yyc',
+      '.......yy.',
+    ]);
+    press('KeyS');
+    expect(playfield()).toEqual(inTheWell);
+    press('KeyA');
+    expect(playfield()).toEqual(inTheWell);
+  });
+
+  it('given a falling piece, when it moves sideways, then the ghost shows where it would land', async () => {
     await startGame('purple');
     press('ArrowLeft');
     expect(ghost()).toEqual(rows('..ppp.....', '...p......'));
@@ -97,7 +131,7 @@ describe('Moving the piece', () => {
 });
 
 describe('Landing', () => {
-  it('hard drops with the up arrow and brings the next piece', async () => {
+  it('given a falling piece and a queue, when the up arrow is pressed, then the piece lands on the floor and the next one appears', async () => {
     await startGame('purple', 'red', 'blue', 'green', 'orange');
     press('ArrowUp');
     expect(playfield().slice(18)).toEqual(['...ppp....', '....p.....']);
@@ -105,7 +139,7 @@ describe('Landing', () => {
     expect(queue()).toEqual(['blue', 'green', 'orange']);
   });
 
-  it('lands on top of locked cells', async () => {
+  it('given a piece locked on the floor, when another drops above it, then it lands on top', async () => {
     await startGame('yellow');
     press('ArrowUp', 2);
     expect(playfield().slice(15)).toEqual([
@@ -117,7 +151,7 @@ describe('Landing', () => {
     ]);
   });
 
-  it('soft drops one row and settles as soon as it reaches the floor', async () => {
+  it('given a falling piece, when the down arrow is pressed, then it drops one row, and settles as soon as it reaches the floor', async () => {
     await startGame('yellow', 'red');
     press('ArrowDown');
     expect(playfield()[2]).toBe('.....yy...');
@@ -127,7 +161,7 @@ describe('Landing', () => {
     expect(playfield()[0]).toBe('....rr....');
   });
 
-  it('lets a piece on the floor slide before it settles', async () => {
+  it('given a piece that has just touched the floor, when it moves sideways, then it slides before it settles', async () => {
     await startGame('yellow', 'red');
     tick(19);
     press('ArrowLeft');
@@ -138,7 +172,7 @@ describe('Landing', () => {
     expect(playfield()[19]).toBe('....yy....');
   });
 
-  it('clears a full row and adds the score', async () => {
+  it('given a row missing two cells, when a piece fills them, then the row clears and scores 40 points', async () => {
     await startGame('lightblue', 'lightblue', 'yellow', 'red');
     press('ArrowLeft', 3);
     press('ArrowUp');
@@ -149,10 +183,20 @@ describe('Landing', () => {
     expect(playfield().slice(18)).toEqual(['..........', '........yy']);
     expect([score(), lines()]).toEqual(['40', '1']);
   });
+
+  it('given two rows missing the same two cells, when one piece fills them, then both rows clear and score 100 points', async () => {
+    await startGame('yellow');
+    [-5, -3, -1, 1, 3].forEach((move) => {
+      press(move < 0 ? 'ArrowLeft' : 'ArrowRight', Math.abs(move));
+      press('ArrowUp');
+    });
+    expect(playfield().slice(2)).toEqual(rows().slice(2));
+    expect([score(), lines()]).toEqual(['100', '2']);
+  });
 });
 
 describe('Hold', () => {
-  it('keeps the piece and brings the next one from the queue', async () => {
+  it('given an empty hold, when hold is pressed, then the piece is held and the next one comes from the queue', async () => {
     await startGame('purple', 'red', 'blue', 'green', 'orange');
     tick(5);
     press('KeyD');
@@ -161,7 +205,7 @@ describe('Hold', () => {
     expect(queue()).toEqual(['blue', 'green', 'orange']);
   });
 
-  it('swaps with the held piece, once until the next piece', async () => {
+  it('given a held piece and a falling one, when hold is pressed, then they swap, and hold is locked until the next piece', async () => {
     await startGame('purple', 'red', 'blue', 'green', 'orange');
     press('KeyD');
     press('ArrowUp');
@@ -178,36 +222,101 @@ describe('Hold', () => {
     press('KeyD');
     expect(held()).toBe('green');
   });
+
+  it('given a rotated piece, when it is held and taken back, then it appears unrotated', async () => {
+    await startGame('purple', 'red');
+    press('KeyS');
+    press('KeyD', 2);
+    expect(playfield().slice(0, 4)).toEqual([
+      '..........',
+      '...ppp....',
+      '....p.....',
+      '..........',
+    ]);
+  });
+
+  it('given hold is locked after a swap, when the piece clears a row, then hold can be used again', async () => {
+    await startGame('yellow', 'lightblue', 'lightblue', 'red', 'green');
+    press('KeyD');
+    press('ArrowLeft', 3);
+    press('ArrowUp');
+    press('ArrowRight');
+    press('ArrowUp');
+    press('KeyD');
+    expect(held()).toBe('red');
+    press('ArrowRight', 3);
+    press('ArrowUp');
+    expect(lines()).toBe('1');
+    press('KeyD');
+    expect(held()).toBe('green');
+  });
 });
 
 describe('Pausing', () => {
   it.each([
     ['Space', () => press('Space')],
     ['the button', () => $('.js-pause-btn').click()],
-  ])('with %s stops the piece until pressed again', async (_, togglePause) => {
-    await startGame('yellow');
-    togglePause();
-    tick(3);
-    press('ArrowLeft');
-    expect(playfield()[0]).toBe('.....yy...');
+  ])(
+    'given a falling piece, when the game is paused with %s, then the piece stops until it is pressed again',
+    async (_, togglePause) => {
+      await startGame('yellow');
+      togglePause();
+      tick(3);
+      press('ArrowLeft');
+      expect(playfield()[0]).toBe('.....yy...');
 
-    togglePause();
-    tick();
-    press('ArrowLeft');
-    expect(playfield().slice(0, 2)).toEqual(['..........', '....yy....']);
-  });
+      togglePause();
+      tick();
+      press('ArrowLeft');
+      expect(playfield().slice(0, 2)).toEqual(['..........', '....yy....']);
+    }
+  );
+
+  it.each(['ArrowDown', 'ArrowUp', 'KeyD', 'KeyA', 'KeyS'])(
+    'given a paused game, when %s is pressed, then nothing changes until the game is resumed',
+    async (code) => {
+      await startGame('purple', 'yellow', 'red', 'green');
+      const view = () => [playfield(), queue(), held()];
+      const before = view();
+      press('Space');
+      press(code);
+      expect(view()).toEqual(before);
+
+      press('Space');
+      press(code);
+      expect(view()).not.toEqual(before);
+    }
+  );
 });
 
 describe('Losing', () => {
-  it('ends the game when a new piece has no room', async () => {
-    await startGame('yellow');
+  it.each(TETROMINO_COLORS)(
+    'given a stack to the top and a new %s piece that cannot fall, when a tick passes, then the game is lost and nothing moves any more',
+    async (color) => {
+      await startGame(color);
+      press('ArrowUp', 20);
+      expect(window.alert).not.toHaveBeenCalled();
+      const before = [playfield(), queue()];
+      tick();
+      expect(window.alert).toHaveBeenCalledExactlyOnceWith('You lose');
+
+      tick(5);
+      press('ArrowLeft');
+      press('ArrowUp');
+      expect([playfield(), queue()]).toEqual(before);
+      expect(window.alert).toHaveBeenCalledOnce();
+    }
+  );
+
+  it('given a new piece that appears on locked cells, when it is dropped and a tick passes, then it does not settle and the game is lost', async () => {
+    const stack = Array(8).fill('yellow');
+    await startGame(...stack, 'purple', 'purple', 'purple', 'red');
     press('ArrowUp', 10);
-    expect(window.alert).not.toHaveBeenCalled();
+    expect(queue()).toEqual(['red', 'yellow', 'yellow']);
+    press('ArrowUp');
+    expect(queue()).toEqual(['red', 'yellow', 'yellow']);
     tick();
     expect(window.alert).toHaveBeenCalledExactlyOnceWith('You lose');
-
-    tick(5);
-    expect(window.alert).toHaveBeenCalledOnce();
   });
 });
 
@@ -215,10 +324,13 @@ describe('Playfield size', () => {
   it.each([
     [768, '300px', '600px'],
     [400, '170px', '340px'],
-  ])('fits a window %i high with square cells', async (height, ...size) => {
-    window.innerHeight = height;
-    await openPage();
-    const { style } = $('.js-board');
-    expect([style.width, style.height]).toEqual(size);
-  });
+  ])(
+    'given a window %i high, when the page opens, then the board fits it with square cells',
+    async (height, ...size) => {
+      window.innerHeight = height;
+      await openPage();
+      const { style } = $('.js-board');
+      expect([style.width, style.height]).toEqual(size);
+    }
+  );
 });

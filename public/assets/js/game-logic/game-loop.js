@@ -1,9 +1,10 @@
 import { pipe } from '../shared/utils.js';
-import { checkTetrominoCollisionTop } from '../shared/collision.js';
+import { checkTetrominoOutOfRoom } from '../shared/collision.js';
 import { ticks } from './streams.js';
 
 export const wireGameLoop = ({
   tetromino,
+  lockedMapState,
   canCurrentTetrominoMoveDown,
   getCurrentTetromino,
   clearGroundDelayClockTicks,
@@ -17,7 +18,7 @@ export const wireGameLoop = ({
   const movementTicks = actionTicks.filter((inBorder) => inBorder);
   const landingTicks = actionTicks
     .filter((inBorder) => !inBorder)
-    .map(pipe(getCurrentTetromino, checkTetrominoCollisionTop));
+    .map(pipe(getCurrentTetromino, checkTetrominoOutOfRoom(lockedMapState)));
   const topLanding = landingTicks.filter((topBorder) => topBorder);
   const groundLanding = landingTicks
     .filter((topBorder) => !topBorder)

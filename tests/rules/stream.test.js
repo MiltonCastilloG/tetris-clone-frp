@@ -13,7 +13,7 @@ const source = () => {
 };
 
 describe('Streams', () => {
-  it('filter, map and accumulate values', () => {
+  it('given a stream of values, when it is filtered, mapped and accumulated, then the listener gets each running result', () => {
     const seen = vi.fn();
     Stream.of(1, 2, 3, 4)
       .filter((x) => x % 2 === 0)
@@ -23,7 +23,7 @@ describe('Streams', () => {
     expect(seen.mock.calls).toEqual([[20], [60]]);
   });
 
-  it('merge several into one', () => {
+  it('given two streams, when they are merged, then the listener gets the values of both in order', () => {
     const [a, b, seen] = [source(), source(), vi.fn()];
     Stream.merge(a.stream, b.stream).subscribe(seen);
     a.send(1);
@@ -32,7 +32,7 @@ describe('Streams', () => {
     expect(seen.mock.calls).toEqual([[1], [2], [3]]);
   });
 
-  it('pair a value with the latest from another stream', () => {
+  it('given another stream that has sent values, when a value arrives, then it is paired with the latest of them', () => {
     const [main, other, seen] = [source(), source(), vi.fn()];
     main.stream.withLatestFrom(other.stream).subscribe(seen);
     other.send('a', 'b');
@@ -40,7 +40,7 @@ describe('Streams', () => {
     expect(seen).toHaveBeenCalledExactlyOnceWith(['b', 1]);
   });
 
-  it('drop values while paused and keep the last one', () => {
+  it('given a paused stream, when values arrive, then they are dropped and the last one is kept until it resumes', () => {
     const { stream, send } = source();
     const seen = vi.fn();
     stream.subscribe(seen);
@@ -55,7 +55,7 @@ describe('Streams', () => {
 });
 
 describe('Store', () => {
-  it('tells its subscriber each new state', () => {
+  it('given a store with a subscriber, when actions are dispatched, then the subscriber gets the new state', () => {
     const store = redux.createStore((state = 0, { add = 0 }) => state + add);
     const seen = vi.fn();
     store.subscribe(seen);

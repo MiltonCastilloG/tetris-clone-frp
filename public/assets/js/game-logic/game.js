@@ -72,6 +72,7 @@ export const InitGame = ({ tetrominoState, mapState, boardState }) => {
 
   const { movementTicks, topLanding } = wireGameLoop({
     tetromino,
+    lockedMapState,
     canCurrentTetrominoMoveDown,
     getCurrentTetromino,
     clearGroundDelayClockTicks,
@@ -90,6 +91,7 @@ export const InitGame = ({ tetrominoState, mapState, boardState }) => {
     resetDelayClockTicksFromMovement,
     resetDelayClockTicksForNewPiece,
     settleCurrentTetrominoIfSafe,
+    isPaused: () => paused,
   });
 
   wireLifecycle({
